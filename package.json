@@ -20,7 +20,7 @@
     "directories": {
       "output": "dist"
     },
-    "files": [
+   "files": [
   "main.js",
   "preload.js",
   "index.html",
