@@ -148,10 +148,53 @@ app.whenReady().then(() => {
 
 // TAWJIH AI - Secure OpenAI connection
 
+
 ipcMain.handle("ai:chat", async (event, message) => {
-  if (typeof message !== "string" || !message.trim()) {
-    throw new Error("الرسالة فارغة");
+  if (
+    typeof message !== "string" ||
+    !message.trim() ||
+    message.length > 6000
+  ) {
+    throw new Error("الرسالة غير صالحة");
   }
+
+  const gateway = process.env.TAWJIH_AI_GATEWAY;
+
+  if (!gateway) {
+    throw new Error(
+      "خدمة TAWJIH AI غير مهيأة حالياً."
+    );
+  }
+
+  const endpoint = new URL(gateway);
+
+  if (endpoint.protocol !== "https:") {
+    throw new Error("يجب استخدام اتصال HTTPS آمن");
+  }
+
+  const response = await fetch(endpoint.href, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: message.trim()
+    }),
+    signal: AbortSignal.timeout(30000)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error("تعذر الاتصال بالمساعد الذكي");
+  }
+
+  if (typeof data.answer !== "string") {
+    throw new Error("استجابة غير صالحة");
+  }
+
+  return data.answer;
+});
 
   if (message.length > 6000) {
     throw new Error("الرسالة طويلة جداً");
