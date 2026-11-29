@@ -21,10 +21,12 @@
       "output": "dist"
     },
     "files": [
-      "main.js",
-      "index.html",
-      "style.css",
-      "renderer.js",
+  "main.js",
+  "preload.js",
+  "index.html",
+  "style.css",
+  "renderer.js"
+]
       "assets/**/*"
     ],
     "win": {
