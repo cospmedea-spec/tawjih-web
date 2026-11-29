@@ -103,7 +103,55 @@
 
     </section>
 
-    <div id="browserPlaceholder"></div>
+   
+<div id="browserPlaceholder"></div>
+
+<aside id="aiSidebar" class="ai-sidebar">
+
+  <div class="ai-header">
+    <div class="ai-brand">
+      <div class="ai-logo">AI</div>
+      <div>
+        <strong>TAWJIH AI</strong>
+        <small>مساعدك الذكي</small>
+      </div>
+    </div>
+    <button id="closeAI" title="إغلاق">×</button>
+  </div>
+
+  <div class="ai-mode">
+    <span class="ai-status"></span>
+    <span>المساعد الهجين</span>
+    <span class="ai-mode-label">ONLINE / OFFLINE</span>
+  </div>
+
+  <div class="ai-welcome" id="aiWelcome">
+    <div class="ai-welcome-icon">✦</div>
+    <h2>مرحباً بك!</h2>
+    <p>أنا TAWJIH AI، كيف يمكنني مساعدتك اليوم؟</p>
+
+    <div class="ai-suggestions">
+      <button data-prompt="لخص لي هذه الصفحة">تلخيص الصفحة</button>
+      <button data-prompt="اشرح لي هذا الموضوع">شرح موضوع</button>
+      <button data-prompt="ترجم النص إلى العربية">ترجمة النصوص</button>
+      <button data-prompt="ساعدني في البحث">مساعد البحث</button>
+    </div>
+  </div>
+
+  <div id="aiMessages" class="ai-messages"></div>
+
+  <div class="ai-input-area">
+    <textarea id="aiInput"
+      placeholder="اكتب سؤالك هنا..."
+      rows="3"></textarea>
+    <div class="ai-input-footer">
+      <span>TAWJIH AI</span>
+      <button id="aiSend">إرسال ↑</button>
+    </div>
+  </div>
+
+</aside>
+
 
   </main>
 
