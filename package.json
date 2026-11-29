@@ -1,14 +1,14 @@
 
 {
   "name": "tawjih-web",
-"version": "0.2.0"
-  "description": "TAWJIH WEB - Premium Offline Windows Browser",
+  "version": "0.2.0",
+  "description": "TAWJIH WEB Premium Offline Browser",
   "main": "main.js",
   "author": "TAWJIH WEB",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-"build:win": "electron-builder --win nsis --publish never"
+    "build:win": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^38.0.0",
@@ -20,14 +20,12 @@
     "directories": {
       "output": "dist"
     },
-   "files": [
-  "main.js",
-  "preload.js",
-  "index.html",
-  "style.css",
-  "renderer.js"
-]
-      "assets/**/*"
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "style.css",
+      "renderer.js"
     ],
     "win": {
       "target": "nsis"
@@ -39,4 +37,3 @@
     }
   }
 }
-
