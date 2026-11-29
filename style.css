@@ -1,13 +1,13 @@
 
 :root {
-  --bg: #0a1020;
-  --panel: #111a2c;
-  --panel2: #172238;
-  --gold: #c9a45c;
-  --gold-light: #e3c987;
-  --text: #f3f5fa;
-  --muted: #8c9ab0;
-  --border: rgba(201,164,92,.20);
+  --bg: #171717;
+  --panel: #202020;
+  --panel2: #292929;
+  --orange: #ff861f;
+  --orange-light: #ffab55;
+  --text: #ffffff;
+  --muted: #a6a6a6;
+  --border: rgba(255,134,31,.20);
 }
 
 * {
@@ -22,7 +22,8 @@ body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  direction: rtl;
 }
 
 button, input {
@@ -32,6 +33,7 @@ button, input {
 button {
   cursor: pointer;
   color: var(--text);
+  transition: .2s ease;
 }
 
 .topbar {
@@ -40,7 +42,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #0d1527;
+  background: #191919;
   border-bottom: 1px solid var(--border);
 }
 
@@ -54,33 +56,32 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #101827;
-  background: linear-gradient(145deg, #f0d69a, #b78c45);
+  color: white;
+  background: linear-gradient(145deg, #ffad52, #ed6900);
   font-weight: 900;
-  box-shadow: 0 0 25px rgba(201,164,92,.18);
+  box-shadow: 0 0 28px rgba(255,134,31,.20);
 }
 
 .brand-icon {
-  width: 43px;
-  height: 43px;
-  border-radius: 12px;
-  font-size: 25px;
+  width: 45px;
+  height: 45px;
+  border-radius: 13px;
+  font-size: 26px;
 }
 
 .brand h1 {
-  font-size: 20px;
-  letter-spacing: 2px;
+  font-size: 21px;
+  letter-spacing: .5px;
 }
 
 .brand h1 span {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .brand small {
   display: block;
   color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 2px;
+  font-size: 10px;
   margin-top: 4px;
 }
 
@@ -91,41 +92,40 @@ button {
 }
 
 .status {
-  color: #77c99b;
+  color: #83d6a0;
   font-size: 11px;
-  letter-spacing: 1px;
 }
 
 .top-actions button {
-  width: 38px;
-  height: 38px;
+  width: 39px;
+  height: 39px;
   background: var(--panel2);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--gold-light);
-  font-size: 23px;
+  border-radius: 11px;
+  color: var(--orange);
+  font-size: 24px;
 }
 
 .tabs {
   height: 42px;
   display: flex;
   align-items: center;
-  background: #0c1424;
+  background: #151515;
   border-bottom: 1px solid var(--border);
-  padding-left: 20px;
+  padding-right: 20px;
 }
 
 .tab {
   padding: 11px 25px;
   font-size: 12px;
   color: var(--muted);
-  border-right: 1px solid var(--border);
+  border-left: 1px solid var(--border);
 }
 
 .tab.active {
-  color: var(--gold-light);
+  color: var(--orange-light);
   background: var(--panel);
-  border-top: 2px solid var(--gold);
+  border-top: 2px solid var(--orange);
 }
 
 .toolbar {
@@ -134,36 +134,37 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: #111a2b;
+  background: #202020;
   border-bottom: 1px solid var(--border);
 }
 
 .toolbar > button {
-  width: 37px;
-  height: 37px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   background: var(--panel2);
   border: 1px solid var(--border);
   font-size: 20px;
-  color: var(--gold-light);
+  color: var(--orange-light);
 }
 
 .toolbar > button:hover,
 .top-actions button:hover {
-  background: #26334a;
+  background: #39312a;
+  border-color: var(--orange);
 }
 
 .address-box {
-  height: 40px;
+  height: 41px;
   flex: 1;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 13px;
+  padding: 0 14px;
   border-radius: 11px;
   border: 1px solid var(--border);
-  background: #0a1221;
-  color: var(--gold);
+  background: #151515;
+  color: var(--orange);
   margin: 0 8px;
 }
 
@@ -175,22 +176,28 @@ button {
   border: none;
   background: transparent;
   color: white;
+  direction: auto;
+  text-align: right;
 }
 
 .address-box input::placeholder,
 .search-card input::placeholder {
-  color: #75849c;
+  color: #929292;
 }
 
 #go, #homeGo {
-  padding: 9px 18px;
+  padding: 10px 19px;
   border: none;
   border-radius: 8px;
-  background: linear-gradient(135deg, #e3c987, #b58b48);
-  color: #111827;
-  font-size: 11px;
+  background: linear-gradient(135deg, #ffa74f, #f4770b);
+  color: white;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 1px;
+}
+
+#go:hover, #homeGo:hover {
+  background: #ff9b3e;
+  box-shadow: 0 0 18px rgba(255,134,31,.22);
 }
 
 #browserArea {
@@ -209,130 +216,146 @@ button {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(201,164,92,.09), transparent 43%),
-    linear-gradient(145deg, #0a1020, #111c31);
+    radial-gradient(ellipse at 50% 35%, rgba(255,134,31,.12), transparent 45%),
+    linear-gradient(145deg, #171717, #22201e);
   position: relative;
 }
 
 .hero {
-  width: min(680px, 90%);
+  width: min(700px, 90%);
   text-align: center;
   margin-top: -35px;
 }
 
 .hero-mark {
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 24px;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 25px;
   border-radius: 23px;
-  font-size: 46px;
+  font-size: 48px;
 }
 
 .eyebrow {
-  color: var(--gold);
-  font-size: 10px;
-  letter-spacing: 4px;
-  margin-bottom: 16px;
+  color: var(--orange);
+  font-size: 12px;
+  letter-spacing: .5px;
+  margin-bottom: 17px;
 }
 
 .hero h2 {
   font-size: clamp(34px, 5vw, 55px);
-  font-weight: 700;
-  letter-spacing: -1.5px;
+  font-weight: 800;
+  letter-spacing: -1px;
 }
 
 .hero h2 span {
-  color: var(--gold-light);
+  color: var(--orange);
 }
 
 .subtitle {
   color: var(--muted);
-  margin-top: 14px;
+  margin-top: 16px;
   font-size: 14px;
 }
 
 .search-card {
-  height: 64px;
-  margin: 37px auto 23px;
-  padding: 8px 10px 8px 20px;
+  height: 66px;
+  margin: 38px auto 27px;
+  padding: 8px 12px 8px 20px;
   display: flex;
   align-items: center;
   gap: 14px;
   border: 1px solid var(--border);
   border-radius: 15px;
-  background: rgba(23,34,56,.85);
-  box-shadow: 0 15px 45px rgba(0,0,0,.22);
-  color: var(--gold);
+  background: rgba(40,40,40,.92);
+  box-shadow: 0 15px 45px rgba(0,0,0,.3);
+  color: var(--orange);
+}
+
+.search-card input {
+  font-size: 14px;
+}
+
+.section-title {
+  color: #d0d0d0;
+  font-size: 12px;
+  margin-bottom: 15px;
 }
 
 .quick-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 11px;
+  gap: 12px;
 }
 
 .quick-links button {
-  padding: 11px 18px;
+  min-width: 115px;
+  padding: 13px 18px;
   border: 1px solid var(--border);
-  border-radius: 9px;
-  background: rgba(23,34,56,.7);
-  color: #c4cddd;
+  border-radius: 10px;
+  background: rgba(40,40,40,.85);
+  color: #e4e4e4;
   font-size: 12px;
 }
 
+.quick-links button span {
+  color: var(--orange);
+  font-weight: 900;
+  margin-left: 6px;
+}
+
 .quick-links button:hover {
-  border-color: var(--gold);
-  color: var(--gold-light);
+  border-color: var(--orange);
+  color: var(--orange-light);
+  transform: translateY(-2px);
 }
 
 .offline-note {
   position: absolute;
-  bottom: 58px;
-  left: 25px;
+  bottom: 55px;
+  right: 25px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 17px;
+  padding: 14px 18px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: rgba(17,26,44,.8);
+  background: rgba(35,35,35,.9);
 }
 
 .offline-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #77c99b;
-  box-shadow: 0 0 12px #77c99b;
+  background: #83d6a0;
+  box-shadow: 0 0 12px #83d6a0;
 }
 
 .offline-note strong {
   font-size: 11px;
-  color: #a9d9bc;
+  color: #a6dfb8;
 }
 
 .offline-note p {
   font-size: 10px;
   color: var(--muted);
-  margin-top: 4px;
+  margin-top: 5px;
 }
 
 .home-page footer {
   position: absolute;
   bottom: 20px;
-  right: 25px;
-  color: #64738a;
-  font-size: 9px;
-  letter-spacing: 1.5px;
+  left: 25px;
+  color: #777;
+  font-size: 10px;
 }
 
 @media (max-width: 700px) {
-  .topbar { padding: 0 12px; }
-  .toolbar { padding: 0 8px; gap: 5px; }
+  .topbar { padding: 0 10px; }
+  .toolbar { padding: 0 7px; gap: 5px; }
   .toolbar > button { width: 32px; }
-  .brand h1 { font-size: 16px; }
+  .brand h1 { font-size: 17px; }
   .status { font-size: 9px; }
-  .offline-note { left: 10px; bottom: 48px; }
+  .offline-note { right: 10px; bottom: 48px; }
 }
-
