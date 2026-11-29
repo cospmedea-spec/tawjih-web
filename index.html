@@ -1,93 +1,112 @@
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TAWJIH WEB</title>
+  <meta name="theme-color" content="#171717">
+  <title>توجيه ويب | TAWJIH WEB</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">T</div>
-      <div>
-        <h1>TAWJIH <span>WEB</span></h1>
-        <small>YOUR WEB. YOUR DIRECTION.</small>
+      <div class="brand-icon">ت</div>
+      <div class="brand-info">
+        <h1>توجيه <span>ويب</span></h1>
+        <small>وجهتك نحو عالم الإنترنت</small>
       </div>
     </div>
+
     <div class="top-actions">
-      <span class="status" id="connectionStatus">● OFFLINE READY</span>
-      <button id="newTab" title="New tab">+</button>
+      <span class="status" id="connectionStatus">● جاهز للعمل دون إنترنت</span>
+      <button id="newTab" title="صفحة جديدة">+</button>
     </div>
   </header>
 
   <nav class="tabs" id="tabs">
-    <div class="tab active">Home</div>
+    <div class="tab active">الرئيسية</div>
   </nav>
 
   <section class="toolbar">
-    <button id="back" title="Back">←</button>
-    <button id="forward" title="Forward">→</button>
-    <button id="reload" title="Reload">↻</button>
+    <button id="back" title="رجوع">→</button>
+    <button id="forward" title="تقدم">←</button>
+    <button id="reload" title="تحديث">↻</button>
 
     <div class="address-box">
-      <span>⌕</span>
+      <span>🔎</span>
       <input id="address" type="text"
-        placeholder="Search Google or enter a website address">
-      <button id="go">GO</button>
+        placeholder="ابحث في الإنترنت أو أدخل عنوان الموقع">
+      <button id="go">انتقال</button>
     </div>
 
-    <button id="home" title="Home">⌂</button>
+    <button id="home" title="الرئيسية">⌂</button>
   </section>
 
   <main id="browserArea">
 
     <section id="homePage" class="home-page">
+
       <div class="hero">
-        <div class="hero-mark">T</div>
-        <p class="eyebrow">WELCOME TO YOUR BROWSER</p>
-        <h2>Find Your <span>Direction.</span></h2>
+
+        <div class="hero-mark">ت</div>
+
+        <p class="eyebrow">مرحباً بك في متصفحك الخاص</p>
+
+        <h2>اكتشف العالم <span>بطريقتك.</span></h2>
+
         <p class="subtitle">
-          Your personal space to explore, discover and navigate.
+          تصفح، ابحث، واكتشف كل ما تحتاج إليه من مكان واحد.
         </p>
 
         <div class="search-card">
           <span>⌕</span>
           <input id="homeSearch" type="text"
-            placeholder="What are you looking for?">
-          <button id="homeGo">SEARCH</button>
+            placeholder="ماذا تريد أن تبحث عنه اليوم؟">
+          <button id="homeGo">ابحث الآن</button>
         </div>
 
+        <div class="section-title">مواقعك المفضلة للانطلاق</div>
+
         <div class="quick-links">
-          <button data-url="https://www.google.com">Google</button>
-          <button data-url="https://www.wikipedia.org">Wikipedia</button>
-          <button data-url="https://www.youtube.com">YouTube</button>
-          <button data-url="https://github.com">GitHub</button>
+          <button data-url="https://www.google.com">
+            <span>G</span> Google
+          </button>
+
+          <button data-url="https://www.youtube.com">
+            <span>▶</span> YouTube
+          </button>
+
+          <button data-url="https://www.wikipedia.org">
+            <span>W</span> ويكيبيديا
+          </button>
+
+          <button data-url="https://github.com">
+            <span>⌘</span> GitHub
+          </button>
         </div>
+
       </div>
 
       <div class="offline-note">
         <span class="offline-dot"></span>
         <div>
-          <strong>Offline mode ready</strong>
-          <p>Your browser home page is available without internet.</p>
+          <strong>وضع العمل المحلي جاهز</strong>
+          <p>يمكنك استخدام الصفحة الرئيسية دون اتصال بالإنترنت.</p>
         </div>
       </div>
 
-      <footer>TAWJIH WEB © 2026 · VERSION 0.1 BETA</footer>
+      <footer>
+        توجيه ويب © 2026 — إصدار تجريبي 0.2
+      </footer>
+
     </section>
 
-   <webview id="browserView"
-  style="display:none; width:100%; height:100%;"
-  partition="persist:tawjih"
-  webpreferences="contextIsolation=yes,sandbox=yes">
-</webview>
+    <div id="browserPlaceholder"></div>
 
   </main>
 
   <script src="renderer.js"></script>
 </body>
 </html>
-
