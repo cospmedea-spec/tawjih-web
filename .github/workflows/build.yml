@@ -1,0 +1,38 @@
+
+name: Build TAWJIH WEB Beta
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows installer
+        run: npm run build:win
+
+      - name: Upload Beta installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: TAWJIH-WEB-v0.1-BETA
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
