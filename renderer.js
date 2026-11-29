@@ -1,12 +1,10 @@
 
 const address = document.getElementById("address");
 const homeSearch = document.getElementById("homeSearch");
-const browserView = document.getElementById("browserView");
 const homePage = document.getElementById("homePage");
 const status = document.getElementById("connectionStatus");
 
-let currentURL = "";
-let pageLoaded = false;
+const browser = window.tawjihBrowser;
 
 function updateConnection() {
   const online = navigator.onLine;
@@ -35,30 +33,32 @@ function normalizeAddress(value) {
     encodeURIComponent(value);
 }
 
-function navigate(value) {
+async function navigate(value) {
   const target = normalizeAddress(value);
-
   if (!target) return;
 
-  currentURL = target;
   address.value = target;
-
-  homePage.style.display = "none";
-  browserView.style.display = "block";
+  status.textContent = "● LOADING...";
+  status.style.color = "#e3c987";
 
   try {
-    browserView.loadURL(target);
+    await browser.navigate(target);
   } catch (error) {
-    console.error("Navigation error:", error);
+    status.textContent = "● LOAD ERROR";
+    status.style.color = "#ff7777";
+    console.error("Navigation failed:", error);
   }
 }
 
-function showHome() {
-  currentURL = "";
-  address.value = "";
-  browserView.style.display = "none";
-  homePage.style.display = "flex";
-  pageLoaded = false;
+async function showHome() {
+  try {
+    await browser.home();
+    address.value = "";
+    homePage.style.display = "flex";
+    updateConnection();
+  } catch (error) {
+    console.error("Home error:", error);
+  }
 }
 
 document.getElementById("go").addEventListener("click", () => {
@@ -82,31 +82,20 @@ homeSearch.addEventListener("keydown", event => {
 });
 
 document.getElementById("back").addEventListener("click", () => {
-  if (pageLoaded && browserView.canGoBack()) {
-    browserView.goBack();
-  }
+  browser.back();
 });
 
 document.getElementById("forward").addEventListener("click", () => {
-  if (pageLoaded && browserView.canGoForward()) {
-    browserView.goForward();
-  }
+  browser.forward();
 });
 
 document.getElementById("reload").addEventListener("click", () => {
-  if (pageLoaded) {
-    browserView.reload();
-  } else {
-    showHome();
-  }
+  browser.reload();
 });
 
 document.getElementById("home").addEventListener("click", showHome);
 
-document.getElementById("newTab").addEventListener("click", () => {
-  showHome();
-  homeSearch.focus();
-});
+document.getElementById("newTab").addEventListener("click", showHome);
 
 document.querySelectorAll("[data-url]").forEach(button => {
   button.addEventListener("click", () => {
@@ -114,31 +103,17 @@ document.querySelectorAll("[data-url]").forEach(button => {
   });
 });
 
-browserView.addEventListener("dom-ready", () => {
-  pageLoaded = true;
-
-  try {
-    address.value = browserView.getURL();
-    currentURL = browserView.getURL();
-  } catch (error) {
-    console.error(error);
-  }
+browser.onNavigation(url => {
+  address.value = url;
+  homePage.style.display = "none";
+  status.textContent = "● PAGE LOADED";
+  status.style.color = "#77c99b";
 });
 
-browserView.addEventListener("did-navigate", event => {
-  address.value = event.url;
-  currentURL = event.url;
-});
-
-browserView.addEventListener("did-navigate-in-page", event => {
-  address.value = event.url;
-  currentURL = event.url;
-});
-
-browserView.addEventListener("did-fail-load", event => {
-  if (event.errorCode !== -3) {
-    console.warn("Page could not load:", event.errorDescription);
-  }
+browser.onError(error => {
+  status.textContent = "● CONNECTION ERROR";
+  status.style.color = "#ff7777";
+  console.error("Browser error:", error);
 });
 
 window.addEventListener("online", updateConnection);
