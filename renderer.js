@@ -120,3 +120,59 @@ window.addEventListener("online", updateConnection);
 window.addEventListener("offline", updateConnection);
 
 updateConnection();
+
+// TAWJIH AI - Sidebar Controls
+
+const aiSidebar = document.getElementById("aiSidebar");
+const aiInput = document.getElementById("aiInput");
+const aiMessages = document.getElementById("aiMessages");
+const aiWelcome = document.getElementById("aiWelcome");
+
+document.getElementById("openAI").addEventListener("click", () => {
+  aiSidebar.classList.add("open");
+  aiInput.focus();
+});
+
+document.getElementById("closeAI").addEventListener("click", () => {
+  aiSidebar.classList.remove("open");
+});
+
+function addAIMessage(message, type) {
+  const bubble = document.createElement("div");
+  bubble.className = "ai-message " + type;
+  bubble.textContent = message;
+  aiMessages.appendChild(bubble);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+}
+
+function sendAIMessage() {
+  const question = aiInput.value.trim();
+
+  if (!question) return;
+
+  aiWelcome.style.display = "none";
+
+  addAIMessage(question, "user");
+  aiInput.value = "";
+
+  addAIMessage(
+    "واجهة TAWJIH AI جاهزة. يجري تجهيز الاتصال بمحرك الذكاء الاصطناعي. لم يتم ربط خدمة الإجابة بعد.",
+    "assistant"
+  );
+}
+
+document.getElementById("aiSend").addEventListener("click", sendAIMessage);
+
+aiInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendAIMessage();
+  }
+});
+
+document.querySelectorAll(".ai-suggestions button").forEach(button => {
+  button.addEventListener("click", () => {
+    aiInput.value = button.dataset.prompt;
+    sendAIMessage();
+  });
+});
