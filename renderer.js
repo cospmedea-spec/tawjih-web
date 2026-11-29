@@ -166,7 +166,23 @@ document.getElementById("aiSend").addEventListener("click", sendAIMessage);
 aiInput.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
-    sendAIMessage();
+   
+function sendAIMessage() {
+  const question = aiInput.value.trim();
+
+  if (!question) return;
+
+  aiWelcome.style.display = "none";
+
+  addAIMessage(question, "user");
+  aiInput.value = "";
+
+  addAIMessage(
+    "لم يتم ربط محرك الذكاء الاصطناعي بعد. سيتم تفعيل الإجابات الحقيقية بعد إعداد الاتصال الآمن.",
+    "assistant"
+  );
+}
+
   }
 });
 
