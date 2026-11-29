@@ -41,7 +41,7 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 650,
     title: "TAWJIH WEB",
-    backgroundColor: "#0B1220",
+    backgroundColor: "#171717",
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -66,8 +66,9 @@ function createWindow() {
 
   browserView.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) {
-      browserView.webContents.loadURL(url);
+      browserView.webContents.loadURL(url).catch(console.error);
     }
+
     return { action: "deny" };
   });
 
@@ -77,15 +78,18 @@ function createWindow() {
     }
   });
 
-  browserView.webContents.on("did-fail-load", (event, code, description, url, isMainFrame) => {
-    if (mainWindow && isMainFrame && code !== -3) {
-      mainWindow.webContents.send("browser:error", {
-        code,
-        description,
-        url
-      });
+  browserView.webContents.on(
+    "did-fail-load",
+    (event, code, description, url, isMainFrame) => {
+      if (mainWindow && isMainFrame && code !== -3) {
+        mainWindow.webContents.send("browser:error", {
+          code,
+          description,
+          url
+        });
+      }
     }
-  });
+  );
 
   mainWindow.loadFile(path.join(__dirname, "index.html"));
 
@@ -97,8 +101,13 @@ function createWindow() {
   });
 }
 
+// Browser navigation
+
 ipcMain.handle("browser:navigate", async (event, address) => {
-  if (typeof address !== "string" || address.length > 4096) {
+  if (
+    typeof address !== "string" ||
+    address.length > 4096
+  ) {
     throw new Error("Invalid address");
   }
 
@@ -109,25 +118,26 @@ ipcMain.handle("browser:navigate", async (event, address) => {
   }
 
   showBrowser(true);
+
   await browserView.webContents.loadURL(target.href);
 
   return target.href;
 });
 
 ipcMain.handle("browser:back", () => {
-  if (browserView.webContents.canGoBack()) {
+  if (browserView && browserView.webContents.canGoBack()) {
     browserView.webContents.goBack();
   }
 });
 
 ipcMain.handle("browser:forward", () => {
-  if (browserView.webContents.canGoForward()) {
+  if (browserView && browserView.webContents.canGoForward()) {
     browserView.webContents.goForward();
   }
 });
 
 ipcMain.handle("browser:reload", () => {
-  if (browserVisible) {
+  if (browserView && browserVisible) {
     browserView.webContents.reload();
   }
 });
@@ -136,18 +146,7 @@ ipcMain.handle("browser:home", () => {
   showBrowser(false);
 });
 
-app.whenReady().then(() => {
-  createWindow();
-
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
-  });
-});
-
-// TAWJIH AI - Secure OpenAI connection
-
+// TAWJIH AI - Secure Gateway
 
 ipcMain.handle("ai:chat", async (event, message) => {
   if (
@@ -186,7 +185,9 @@ ipcMain.handle("ai:chat", async (event, message) => {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error("تعذر الاتصال بالمساعد الذكي");
+    throw new Error(
+      data.error || "تعذر الاتصال بالمساعد الذكي"
+    );
   }
 
   if (typeof data.answer !== "string") {
@@ -196,53 +197,16 @@ ipcMain.handle("ai:chat", async (event, message) => {
   return data.answer;
 });
 
-  if (message.length > 6000) {
-    throw new Error("الرسالة طويلة جداً");
-  }
+// Application lifecycle
 
-  const apiKey = process.env.OPENAI_API_KEY;
+app.whenReady().then(() => {
+  createWindow();
 
-  if (!apiKey) {
-    throw new Error(
-      "لم يتم إعداد مفتاح OpenAI API على هذا الجهاز."
-    );
-  }
-
-  const response = await fetch(
-    "https://api.openai.com/v1/responses",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: "gpt-5.5",
-        instructions:
-          "أنت TAWJIH AI، مساعد ذكي داخل متصفح ويب. " +
-          "أجب باللغة العربية الواضحة افتراضياً، " +
-          "وكن دقيقاً ومفيداً ومختصراً.",
-        input: message,
-        max_output_tokens: 1200
-      })
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow();
     }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.error?.message || "تعذر الاتصال بخدمة الذكاء الاصطناعي"
-    );
-  }
-
-  const answer = data.output_text;
-
-  if (!answer) {
-    throw new Error("لم تصل إجابة نصية من المحرك");
-  }
-
-  return answer;
+  });
 });
 
 app.on("window-all-closed", () => {
