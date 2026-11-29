@@ -146,6 +146,62 @@ app.whenReady().then(() => {
   });
 });
 
+// TAWJIH AI - Secure OpenAI connection
+
+ipcMain.handle("ai:chat", async (event, message) => {
+  if (typeof message !== "string" || !message.trim()) {
+    throw new Error("الرسالة فارغة");
+  }
+
+  if (message.length > 6000) {
+    throw new Error("الرسالة طويلة جداً");
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error(
+      "لم يتم إعداد مفتاح OpenAI API على هذا الجهاز."
+    );
+  }
+
+  const response = await fetch(
+    "https://api.openai.com/v1/responses",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: "gpt-5.5",
+        instructions:
+          "أنت TAWJIH AI، مساعد ذكي داخل متصفح ويب. " +
+          "أجب باللغة العربية الواضحة افتراضياً، " +
+          "وكن دقيقاً ومفيداً ومختصراً.",
+        input: message,
+        max_output_tokens: 1200
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error?.message || "تعذر الاتصال بخدمة الذكاء الاصطناعي"
+    );
+  }
+
+  const answer = data.output_text;
+
+  if (!answer) {
+    throw new Error("لم تصل إجابة نصية من المحرك");
+  }
+
+  return answer;
+});
+
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
     app.quit();
