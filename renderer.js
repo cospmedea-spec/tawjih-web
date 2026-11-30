@@ -1,194 +1,34 @@
-
-const address = document.getElementById("address");
-const homeSearch = document.getElementById("homeSearch");
-const homePage = document.getElementById("homePage");
-const status = document.getElementById("connectionStatus");
-
-const browser = window.tawjihBrowser;
-
-function updateConnection() {
-  const online = navigator.onLine;
-  status.textContent = online ? "● ONLINE" : "● OFFLINE READY";
-  status.style.color = online ? "#77c99b" : "#e3c987";
+'use strict';
+const api=window.tawjihBrowser,$=id=>document.getElementById(id);let state=null,lastActive='',lastUrl='',lastPanel='',chat=[],busy=false,noticeTimer;const media=matchMedia('(prefers-color-scheme: dark)');
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function button(text,fn,cls){const n=el('button',text,cls);n.type='button';n.addEventListener('click',fn);return n;}
+function notice(s){$('notice').textContent=String(s);$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,5000);}
+async function call(k,...a){try{return await api[k](...a);}catch(e){notice(e.message||e);}}
+function theme(){if(!state)return;const s=state.settings;document.body.classList.toggle('dark',s.theme==='dark'||s.theme==='system'&&media.matches);document.body.classList.toggle('private',state.private);document.body.style.setProperty('--accent',s.accent);document.body.dataset.bg=s.background;}
+media.addEventListener('change',theme);
+function render(s){const old=state;state=s;theme();const t=s.tabs.find(t=>t.id===s.active);$('privateFlag').textContent=s.private?'◈ تصفح خاص':'';if(lastActive!==s.active||lastUrl!==t?.url){$('address').value=t?.url||'';lastActive=s.active;lastUrl=t?.url;} $('security').textContent=t?.loading?'◌':t?.url?.startsWith('https:')?'🔒':t?.url?'⚠':'⌕';
+ const tabs=$('tabs');tabs.replaceChildren();s.tabs.forEach(t=>{const box=el('div',undefined,'tab'+(t.id===s.active?' active':''));const label=button((t.loading?'◌ ':'')+t.title,()=>call('tab:activate',t.id),'label');label.title=t.title;box.append(label,button('×',()=>call('tab:close',t.id),'close'));tabs.append(box);});
+ $('home').hidden=!!s.panel||!!t?.url;$('panel').hidden=!s.panel;
+ if(!old||JSON.stringify(old.settings.links)!==JSON.stringify(s.settings.links)){const q=$('quickLinks');q.replaceChildren();s.settings.links.forEach(([name,url])=>{const b=button('',()=>call('navigate',url),'shortcut');const mark=el('b',name==='YouTube'?'▶':name==='GitHub'?'⌘':name[0]);mark.dataset.site=name;b.append(mark,el('span',name));q.append(b);});if(!s.private){const b=button('',()=>call('panel','settings'),'shortcut');b.append(el('b','＋'),el('span','إضافة اختصار'));q.append(b);};}
+ if(s.panel!==lastPanel||s.panel==='downloads'||s.panel==='history'||s.panel==='favorites'){lastPanel=s.panel;if(s.panel)renderPanel();}
 }
-
-function normalizeAddress(value) {
-  value = value.trim();
-
-  if (!value) return null;
-
-  if (/^(https?:\/\/|file:\/\/)/i.test(value)) {
-    return value;
-  }
-
-  if (/^localhost(:\d+)?(\/.*)?$/i.test(value)) {
-    return "http://" + value;
-  }
-
-  if (/^[\w-]+(\.[\w-]+)+([/:?#].*)?$/i.test(value)) {
-    return "https://" + value;
-  }
-
-  return "https://www.google.com/search?q=" +
-    encodeURIComponent(value);
+function card(title){const c=el('section',undefined,'card');c.append(el('h2',title));$('panelBody').append(c);return c;}
+function row(c,label,control){const r=el('div',undefined,'row');r.append(el('div',label,'grow'),control);c.append(r);return r;}
+function select(items,value,fn){const n=el('select');for(const [v,l] of items){const o=el('option',l);o.value=v;n.append(o);}n.value=value;n.onchange=()=>fn(n.value);return n;}
+function input(value,placeholder,type='text'){const n=el('input');n.type=type;n.value=value;n.placeholder=placeholder;return n;}
+function renderPanel(){const p=state.panel,s=state.settings,body=$('panelBody');body.replaceChildren();$('panelTitle').textContent={settings:'الإعدادات',history:'سجل التصفح',favorites:'المفضلة',downloads:'التنزيلات',ai:'TAWJIH AI',tools:'أدوات التوجيه المدرسي والمهني',menu:'المزيد من الأدوات'}[p];
+ if(p==='menu'){const c=card('أوامر المتصفح');for(const [name,k] of [['نافذة تصفح خاص','private'],['طباعة الصفحة','print'],['حفظ الصفحة PDF','pdf']])row(c,name,button('فتح',()=>call(k)));row(c,'إعدادات المتصفح',button('فتح',()=>call('panel','settings')));return;}
+ if(p==='settings'){if(state.private){card('الإعدادات في التصفح الخاص').append(el('p','تعديل الإعدادات الدائمة متاح من النافذة العادية فقط.'));return;}
+ let c=card('المظهر والتخصيص');row(c,'الوضع',select([['light','نهاري (أبيض)'],['dark','ليلي'],['system','حسب النظام']],s.theme,v=>call('settings','theme',v)));row(c,'خلفية الصفحة الرئيسية',select([['aurora','تدرج أزرق'],['plain','أبيض نقي'],['ocean','محيط'],['sand','رملية']],s.background,v=>call('settings','background',v)));const color=input(s.accent,'','color');color.onchange=()=>call('settings','accent',color.value);row(c,'اللون الرئيسي',color);
+ c=card('البحث');row(c,'محرك البحث الافتراضي',select([['google','Google'],['bing','Bing'],['duck','DuckDuckGo'],['brave','Brave Search']],s.engine,v=>call('settings','engine',v)));
+ c=card('اختصارات الصفحة الرئيسية');const list=el('div');function links(){list.replaceChildren();state.settings.links.forEach(([n,u],i)=>row(list,n+' — '+u,button('حذف',async()=>{await call('link:remove',i);links();},'danger')));}links();c.append(list);const n=input('','اسم الموقع'),u=input('','https://example.com','url');const r=el('div',undefined,'row');r.append(n,u,button('إضافة',async()=>{await call('link:add',n.value,u.value);links();n.value=u.value='';},'primary'));c.append(r);
+ c=card('المساعد الذكي');c.append(el('p','عنوان بوابة HTTPS الخاصة بك. تستقبل POST بصيغة JSON وتعيد answer. لا يلزم إدخال مفتاح في الواجهة.'));const g=input(s.gateway,'https://your-server.example/chat','url');row(c,'عنوان الخدمة',g);c.append(button('حفظ عنوان الخدمة',()=>call('settings','gateway',g.value.trim()),'primary'));
+ c=card('الخصوصية والأمان');c.append(el('p','عزل صفحات الويب عن واجهة المتصفح. رفض أذونات المواقع افتراضياً. التصفح الخاص لا يحفظ السجل المحلي.'));row(c,'حذف سجل التصفح',button('حذف السجل',()=>{if(confirm('حذف جميع السجل؟'))call('history:clear');},'danger'));return;}
+ if(p==='history'||p==='favorites'){const entries=p==='history'?state.history:state.favorites,c=card(p==='history'?'الصفحات التي زرتها':'الصفحات المحفوظة');if(p==='history'&&!state.private)c.append(button('مسح السجل',()=>{if(confirm('حذف جميع السجل؟'))call('history:clear');},'danger'));if(!entries.length)c.append(el('p',state.private&&p==='history'?'لا يسجل وضع التصفح الخاص الصفحات.':'لا توجد عناصر بعد.'));entries.forEach(x=>{const r=el('div',undefined,'row'),info=el('div',undefined,'grow');info.append(el('strong',x.title||x.url),el('div',x.url,'muted'));if(x.time)info.append(el('div',new Date(x.time).toLocaleString('ar-DZ'),'muted'));r.append(info,button('فتح',()=>call('navigate',x.url)));if(p==='favorites'&&!state.private)r.append(button('حذف',()=>call('favorite:remove',x.url),'danger'));c.append(r);});return;}
+ if(p==='downloads'){const c=card('التنزيلات في هذه النافذة');if(!state.downloads.length)c.append(el('p','لا توجد تنزيلات بعد. عند تنزيل ملف من موقع سيظهر هنا.'));for(const d of state.downloads){const r=el('div',undefined,'row'),info=el('div',undefined,'grow');info.append(el('strong',d.name),el('div',`${(d.received/1048576).toFixed(2)} MB / ${d.total?(d.total/1048576).toFixed(2)+' MB':'غير معروف'} — ${({progressing:'جارٍ التنزيل',paused:'متوقف مؤقتاً',completed:'مكتمل',cancelled:'ملغى',interrupted:'منقطع'})[d.state]||d.state}`,'muted'));const bar=el('progress');if(d.total){bar.max=d.total;bar.value=d.received;}info.append(bar);r.append(info);if(['progressing','paused'].includes(d.state)){r.append(button(d.state==='paused'?'استئناف':'إيقاف مؤقت',()=>call('download:action',d.id,d.state==='paused'?'resume':'pause')),button('إلغاء',()=>call('download:action',d.id,'cancel'),'danger'));}c.append(r);}return;}
+ if(p==='ai'){const c=card('مساعدك الذكي');c.append(el('p','يمكنك استخدام المساعدة المحلية أو ربط بوابة ذكاء اصطناعي خارجية من الإعدادات. لن يرسل نص الصفحة إلا باختيارك.','muted'));const messages=el('div',undefined,'chat');function show(){messages.replaceChildren();if(!chat.length)messages.append(el('p','مرحباً بك! كيف يمكنني مساعدتك؟'));chat.forEach(x=>messages.append(el('div',x.text,'bubble '+x.role)));messages.scrollTop=messages.scrollHeight;}show();c.append(messages);const q=el('textarea');q.rows=3;q.placeholder='اكتب سؤالك هنا';const check=input('','','checkbox');const lab=el('label',' إرسال مقتطف من نص الصفحة الحالية (قد يحتوي على معلومات شخصية)');lab.prepend(check);const go=button('إرسال ↑',async()=>{if(busy||!q.value.trim())return;const message=q.value.trim();q.value='';chat.push({text:message,role:'user'});busy=true;go.disabled=true;show();try{const answer=await api.ai(message,check.checked);chat.push({text:answer,role:'assistant'});}catch(e){chat.push({text:'تعذر إكمال الطلب: '+e.message,role:'assistant'});}finally{busy=false;go.disabled=false;show();}},'primary');go.disabled=busy;c.append(q,lab,el('br'),go,button('مسح المحادثة',()=>{chat=[];show();}));const prompts=el('div',undefined,'row');for(const text of ['لخص لي هذه الصفحة','اشرح لي هذا الموضوع','ترجم النص إلى العربية','ساعدني في البحث','ما أهم الأفكار؟'])prompts.append(button(text,()=>{q.value=text;q.focus();}));c.append(prompts);q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go.click();}};return;}
+ if(p==='tools'){let c=card('روابط التوجيه والدراسة');for(const [n,u] of [['وزارة التربية الوطنية','https://www.education.gov.dz'],['الديوان الوطني للامتحانات والمسابقات','https://www.onec.dz'],['وزارة التعليم العالي','https://www.mesrs.dz']])row(c,n,button('زيارة',()=>call('navigate',u)));c=card('حاسبة المعدل الموزون');c.append(el('p','أدخل النقاط على 20 والمعاملات حسب برنامجك. الحساب عام وليس قاعدة توجيه رسمية.'));const fields=el('div'),result=el('strong','المعدل: —');function add(){const r=el('div',undefined,'row'),name=input('','المادة'),grade=input('','النقطة /20','number'),weight=input('1','المعامل','number');grade.min=0;grade.max=20;grade.step='0.01';weight.min=0.01;weight.step='0.01';grade.className='grade';weight.className='weight';r.append(name,grade,weight,button('×',()=>r.remove()));fields.append(r);}add();add();add();c.append(fields,button('إضافة مادة',add),button('احسب',()=>{let sum=0,total=0;for(const r of fields.children){const g=r.querySelector('.grade'),w=r.querySelector('.weight');if(!g.value||!w.value||!Number.isFinite(+g.value)||+g.value<0||+g.value>20||+w.value<=0){result.textContent='يرجى إدخال نقاط ومعاملات صحيحة لجميع المواد';return;}sum+=+g.value*+w.value;total+=+w.value;}result.textContent=total?'المعدل: '+(sum/total).toFixed(2)+' / 20':'أضف مادة أولاً';},'primary'),el('br'),result);c=card('مفكرة التوجيه');const notes=el('textarea');notes.rows=7;notes.value=s.notes;notes.placeholder='سجل ملاحظاتك وخطة العمل…';c.append(notes,button(state.private?'الحفظ غير متاح في الوضع الخاص':'حفظ الملاحظات',()=>call('settings','notes',notes.value),'primary'));return;}
 }
-
-async function navigate(value) {
-  const target = normalizeAddress(value);
-  if (!target) return;
-
-  address.value = target;
-  status.textContent = "● LOADING...";
-  status.style.color = "#e3c987";
-
-  try {
-    await browser.navigate(target);
-  } catch (error) {
-    status.textContent = "● LOAD ERROR";
-    status.style.color = "#ff7777";
-    console.error("Navigation failed:", error);
-  }
-}
-
-async function showHome() {
-  try {
-    await browser.home();
-    address.value = "";
-    homePage.style.display = "flex";
-    updateConnection();
-  } catch (error) {
-    console.error("Home error:", error);
-  }
-}
-
-document.getElementById("go").addEventListener("click", () => {
-  navigate(address.value);
-});
-
-document.getElementById("homeGo").addEventListener("click", () => {
-  navigate(homeSearch.value);
-});
-
-address.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    navigate(address.value);
-  }
-});
-
-homeSearch.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    navigate(homeSearch.value);
-  }
-});
-
-document.getElementById("back").addEventListener("click", () => {
-  browser.back();
-});
-
-document.getElementById("forward").addEventListener("click", () => {
-  browser.forward();
-});
-
-document.getElementById("reload").addEventListener("click", () => {
-  browser.reload();
-});
-
-document.getElementById("home").addEventListener("click", showHome);
-
-document.getElementById("newTab").addEventListener("click", showHome);
-
-document.querySelectorAll("[data-url]").forEach(button => {
-  button.addEventListener("click", () => {
-    navigate(button.dataset.url);
-  });
-});
-
-browser.onNavigation(url => {
-  address.value = url;
-  homePage.style.display = "none";
-  status.textContent = "● PAGE LOADED";
-  status.style.color = "#77c99b";
-});
-
-browser.onError(error => {
-  status.textContent = "● CONNECTION ERROR";
-  status.style.color = "#ff7777";
-  console.error("Browser error:", error);
-});
-
-window.addEventListener("online", updateConnection);
-window.addEventListener("offline", updateConnection);
-
-updateConnection();
-
-// TAWJIH AI - Sidebar Controls
-
-const aiSidebar = document.getElementById("aiSidebar");
-const aiInput = document.getElementById("aiInput");
-const aiMessages = document.getElementById("aiMessages");
-const aiWelcome = document.getElementById("aiWelcome");
-
-document.getElementById("openAI").addEventListener("click", () => {
-  aiSidebar.classList.add("open");
-  aiInput.focus();
-});
-
-document.getElementById("closeAI").addEventListener("click", () => {
-  aiSidebar.classList.remove("open");
-});
-
-function addAIMessage(message, type) {
-  const bubble = document.createElement("div");
-  bubble.className = "ai-message " + type;
-  bubble.textContent = message;
-  aiMessages.appendChild(bubble);
-  aiMessages.scrollTop = aiMessages.scrollHeight;
-}
-
-function sendAIMessage() {
-  const question = aiInput.value.trim();
-
-  if (!question) return;
-
-  aiWelcome.style.display = "none";
-
-  addAIMessage(question, "user");
-  aiInput.value = "";
-
-  addAIMessage(
-    "واجهة TAWJIH AI جاهزة. يجري تجهيز الاتصال بمحرك الذكاء الاصطناعي. لم يتم ربط خدمة الإجابة بعد.",
-    "assistant"
-  );
-}
-
-document.getElementById("aiSend").addEventListener("click", sendAIMessage);
-
-aiInput.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-   
-function sendAIMessage() {
-  const question = aiInput.value.trim();
-
-  if (!question) return;
-
-  aiWelcome.style.display = "none";
-
-  addAIMessage(question, "user");
-  aiInput.value = "";
-
-  addAIMessage(
-    "لم يتم ربط محرك الذكاء الاصطناعي بعد. سيتم تفعيل الإجابات الحقيقية بعد إعداد الاتصال الآمن.",
-    "assistant"
-  );
-}
-
-  }
-});
-
-document.querySelectorAll(".ai-suggestions button").forEach(button => {
-  button.addEventListener("click", () => {
-    aiInput.value = button.dataset.prompt;
-    sendAIMessage();
-  });
-});
+$('addressForm').onsubmit=e=>{e.preventDefault();call('navigate',$('address').value);};$('homeForm').onsubmit=e=>{e.preventDefault();call('navigate',$('homeSearch').value);};$('newTab').onclick=()=>call('tab:new');$('menuBtn').onclick=()=>call('panel','menu');document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>call(b.dataset.command));document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>call('panel',b.dataset.panel));
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='l'){e.preventDefault();$('address').focus();$('address').select();}if(e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();call('tab:new');}if(e.ctrlKey&&e.key.toLowerCase()==='w'){e.preventDefault();if(state)call('tab:close',state.active);}});
+function clock(){$('clock').textContent=new Date().toLocaleString('ar-DZ',{dateStyle:'medium',timeStyle:'short'});$('connectionStatus').textContent=navigator.onLine?'● متصل بالشبكة':'● وضع العمل المحلي جاهز';}clock();setInterval(clock,15000);window.addEventListener('online',clock);window.addEventListener('offline',clock);api.onState(render);api.onNotice(notice);api.state().then(render).catch(e=>notice(e.message));
